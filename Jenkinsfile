@@ -21,7 +21,14 @@ pipeline {
         retry(2)
       }
       steps {
-        sh "mkdir test"
+        // sh "mkdir test"
+        sh """
+          if [ ! -d "test" ]; then
+            mkdir test
+          else
+            echo "Directory 'test' already exists."
+          fi
+        """
       }
     }
     stage('Add a file called file1.txt to the test directory'){
