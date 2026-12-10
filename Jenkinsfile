@@ -1,5 +1,5 @@
 pipeline {
-  agent
+  agent any
   // environment {
     // Define environment variables here
     // NGINX_IMAGE = "nginx:latest"
