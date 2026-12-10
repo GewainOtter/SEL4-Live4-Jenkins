@@ -23,7 +23,7 @@ pipeline {
             steps {
                 // sh 'docker run -d --name my-container -p 80:5500 my-image:latest' // Ran in terminal, but not in Jenkinsfile
                 sh 'sleep 5' // Wait for the container to start
-                sh 'curl http://localhost:5500' // Test the container
+                sh 'curl http://18.133.134.75:5500' // Test the container
             }
         }
         stage('Test') {
