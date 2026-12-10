@@ -1,0 +1,49 @@
+// Trivy fs scan archive the result.
+
+// build docker image
+
+// Trivy scan the image archive the result.
+
+// run the container test it works in browser or with curl.
+
+// test - run 1 unit/int test and archive the result.
+
+// push - tag and push + login with creds to your dockerhub registry.
+pipeline {
+    agent any
+    stages {
+        stage('Build') {
+            steps {
+                sh 'docker build -t my-image:latest .'
+            }
+        }
+        stage('Scan') {
+            steps {
+                sh 'trivy fs --format json --output trivy-results.json .'
+                archiveArtifacts artifacts: 'trivy-results.json', allowEmptyArchive: true
+            }
+        }
+        stage('Run') {
+            steps {
+                sh 'docker run -d --name my-container -p 8080:80 my-image:latest'
+                sh 'sleep 5' // Wait for the container to start
+                sh 'curl http://localhost:8080'
+            }
+        }
+        stage('Test') {
+            steps {
+                sh 'docker exec my-container /bin/sh -c "run-tests.sh"'
+                archiveArtifacts artifacts: 'test-results.xml', allowEmptyArchive: true
+            }
+        }
+        stage('Push') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-credentials', usernameVariable: 'DOCKER_USERNAME', passwordVariable: 'DOCKER_PASSWORD')]) {
+                    sh 'echo $DOCKER_PASSWORD | docker login -u $DOCKER_USERNAME --password-stdin'
+                    sh 'docker tag my-image:latest my-dockerhub-username/my-image:latest'
+                    sh 'docker push my-dockerhub-username/my-image:latest'
+                }
+            }
+        }
+    }
+}
